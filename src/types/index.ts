@@ -44,3 +44,28 @@ export interface PropertyFilters {
   status?: string;
   location?: string;
 }
+
+// Ethereum Provider Types
+export interface EthereumProvider extends Window {
+  ethereum?: {
+    isMetaMask?: boolean;
+    request: (args: { method: string; params?: unknown[] }) => Promise<unknown>;
+    on: (event: string, handler: (...args: unknown[]) => void) => void;
+    removeListener: (event: string, handler: (...args: unknown[]) => void) => void;
+    selectedAddress?: string;
+    chainId?: string;
+  };
+}
+
+export interface WalletConnectionState {
+  isConnected: boolean;
+  address: string | null;
+  isConnecting: boolean;
+  error: string | null;
+}
+
+export interface WalletConnectionResult {
+  success: boolean;
+  address?: string;
+  error?: string;
+}

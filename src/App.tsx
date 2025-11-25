@@ -1,22 +1,38 @@
 import React, { useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, useNavigate } from 'react-router-dom';
 import { Navbar } from './components/Layout/Navbar';
+import { WalletConnectionModal } from './components/WalletConnection/WalletConnectionModal';
 import { HomePage } from './pages/HomePage';
 import { ListingsPage } from './pages/ListingsPage';
 import { PropertyDetailPage } from './pages/PropertyDetailPage';
 import { FavoritesPage } from './pages/FavoritesPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { useWallet } from './hooks/useWallet';
 
 const AppContent: React.FC = () => {
-  const [walletConnected, setWalletConnected] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [favorites, setFavorites] = useState(['1', '4']);
   const navigate = useNavigate();
+  const { 
+    isConnected, 
+    address, 
+    disconnect, 
+    connect, 
+    isMetaMaskInstalled, 
+    isConnecting, 
+    error 
+  } = useWallet();
 
   const handleConnectWallet = () => {
-    // Mock wallet connection with animation
-    setTimeout(() => {
-      setWalletConnected(!walletConnected);
-    }, 1000);
+    if (isConnected) {
+      disconnect();
+    } else {
+      setIsModalOpen(true);
+    }
+  };
+
+  const handleConnectSuccess = () => {
+    setIsModalOpen(false);
   };
 
   const handleToggleFavorite = (propertyId: string) => {
@@ -35,7 +51,18 @@ const AppContent: React.FC = () => {
     <>
       <Navbar 
         onConnectWallet={handleConnectWallet}
-        walletConnected={walletConnected}
+        walletConnected={isConnected}
+        walletAddress={address}
+      />
+      
+      <WalletConnectionModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onConnect={connect}
+        isMetaMaskInstalled={isMetaMaskInstalled()}
+        isConnecting={isConnecting}
+        error={error}
+        onConnectSuccess={handleConnectSuccess}
       />
       
       <Routes>
@@ -75,8 +102,10 @@ const AppContent: React.FC = () => {
           path="/dashboard" 
           element={
             <DashboardPage 
-              walletConnected={walletConnected}
+              walletConnected={isConnected}
+              walletAddress={address}
               onConnectWallet={handleConnectWallet}
+              onDisconnectWallet={disconnect}
             />
           } 
         />

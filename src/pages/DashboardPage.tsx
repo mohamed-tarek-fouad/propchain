@@ -4,12 +4,16 @@ import { mockUser, mockMarketData } from '../data/mockData';
 
 interface DashboardPageProps {
   walletConnected: boolean;
+  walletAddress?: string | null;
   onConnectWallet: () => void;
+  onDisconnectWallet?: () => void;
 }
 
 export const DashboardPage: React.FC<DashboardPageProps> = ({ 
   walletConnected, 
-  onConnectWallet 
+  walletAddress,
+  onConnectWallet,
+  onDisconnectWallet
 }) => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50/30 to-blue-50/30 relative overflow-hidden">
@@ -141,18 +145,23 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             {/* Wallet Section */}
             <div className="bg-white/90 backdrop-blur-sm rounded-xl shadow-xl border border-white/20 p-6">
               <h3 className="text-xl font-semibold mb-6">Wallet Connection</h3>
-              {walletConnected ? (
+              {walletConnected && walletAddress ? (
                 <div className="space-y-4">
                   <div className="flex items-center space-x-3">
-                    <div className="w-3 h-3 bg-emerald-500 rounded-full"></div>
+                    <div className="w-3 h-3 bg-emerald-500 rounded-full animate-pulse"></div>
                     <span className="text-emerald-600 font-medium">Wallet Connected</span>
                   </div>
-                  <div className="text-sm text-gray-600 break-all bg-gray-50 p-3 rounded-lg">
-                    0x742d35cc6634C0532925a3b8D6aD8a7e15b2a9d1
+                  <div className="text-sm text-gray-600 break-all bg-gray-50 p-3 rounded-lg font-mono">
+                    {walletAddress}
                   </div>
-                  <button className="w-full border border-red-300 text-red-600 hover:bg-red-50 py-2 px-4 rounded-lg transition-colors">
-                    Disconnect Wallet
-                  </button>
+                  {onDisconnectWallet && (
+                    <button
+                      onClick={onDisconnectWallet}
+                      className="w-full border border-red-300 text-red-600 hover:bg-red-50 py-2 px-4 rounded-lg transition-colors"
+                    >
+                      Disconnect Wallet
+                    </button>
+                  )}
                 </div>
               ) : (
                 <div className="space-y-4">
